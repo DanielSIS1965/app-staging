@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staging virtual</title>
+<style>
+  :root { --bg:#f6f3ee; --ink:#1f1d1a; --mute:#6b655c; --line:#ddd6cb; --acc:#2f5d50; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  p.sub { color: var(--mute); margin: 0 0 28px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:20px; }
+  label.t { display:block; font-weight:600; margin-bottom:8px; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:28px; text-align:center; color:var(--mute); cursor:pointer; }
+  .drop.over { border-color: var(--acc); background:#eef4f1; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; }
+  .row > div { flex:1 1 220px; }
+  select, input[type=text] { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:15px; }
+  .styles { display:flex; flex-wrap:wrap; gap:8px; }
+  .styles button { padding:9px 14px; border:1px solid var(--line); background:#fff; border-radius:999px; cursor:pointer; font-size:14px; }
+  .styles button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .go { background:var(--acc); color:#fff; border:0; padding:13px 22px; border-radius:10px; font-size:16px; cursor:pointer; }
+  .go:disabled { opacity:.5; cursor:default; }
+  .msg { margin-top:12px; color:#a33; min-height:1em; }
+  .cmp { position:relative; width:100%; border-radius:12px; overflow:hidden; user-select:none; background:#ddd; }
+  .cmp img { display:block; width:100%; }
+  .cmp .after { position:absolute; inset:0; clip-path: inset(0 0 0 50%); }
+  .cmp .after img { height:100%; object-fit:cover; }
+  .cmp .bar { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#fff; box-shadow:0 0 6px rgba(0,0,0,.4); pointer-events:none; }
+  .cmp input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; }
+  .tag { position:absolute; top:10px; padding:4px 10px; border-radius:6px; background:rgba(0,0,0,.6); color:#fff; font-size:13px; }
+  .tag.l { left:10px; } .tag.r { right:10px; }
+  .note { font-size:13px; color:var(--mute); margin-top:10px; }
+  .thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .thumbs button { border:2px solid transparent; padding:0; border-radius:8px; overflow:hidden; cursor:pointer; background:none; }
+  .thumbs button.on { border-color: var(--acc); }
+  .thumbs img { width:96px; height:64px; object-fit:cover; display:block; }
+  .thumbs span { display:block; font-size:12px; text-align:center; padding:2px; }
+  .spin { display:inline-block; width:16px; height:16px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:s 1s linear infinite; vertical-align:-3px; margin-right:6px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Staging virtual</h1>
+  <p class="sub">Sube la foto de una habitación vacía, elige un estilo y mira el antes y el después.</p>
+
+  <section class="panel">
+    <label class="t">1. Foto de la habitación</label>
+    <div class="drop" id="drop">Arrastra aquí la foto o haz clic para elegirla</div>
+    <input type="file" id="file" accept="image/*" hidden>
+
+    <div class="row" style="margin-top:18px">
+      <div>
+        <label class="t">2. Tipo de estancia</label>
+        <select id="room">
+          <option value="salon">Salón</option>
+          <option value="dormitorio">Dormitorio</option>
+          <option value="comedor">Comedor</option>
+          <option value="cocina">Cocina</option>
+          <option value="despacho">Despacho</option>
+          <option value="bano">Baño</option>
+        </select>
+      </div>
+      <div>
+        <label class="t">Detalle opcional</label>
+        <input type="text" id="extra" placeholder="p. ej. sofá verde, mesa redonda">
+      </div>
+    </div>
+
+    <label class="t" style="margin-top:18px">3. Estilo</label>
+    <div class="styles" id="styles"></div>
+
+    <div style="margin-top:20px"><button class="go" id="go" disabled>Amueblar</button></div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="panel" id="result" hidden>
+    <label class="t">Antes / después</label>
+    <div class="cmp" id="cmp">
+      <img id="before" alt="Antes">
+      <div class="after" id="afterWrap"><img id="after" alt="Después"></div>
+      <div class="bar" id="bar"></div>
+      <span class="tag l">Antes</span><span class="tag r" id="tagR">Después</span>
+      <input type="range" min="0" max="100" value="50" id="slider" aria-label="Comparar">
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="note">Recreación virtual: se amuebla la estancia, no cambian paredes, vistas ni metros.</p>
+    <button class="go" id="dl" style="margin-top:6px">Descargar imagen</button>
+  </section>
+</main>
+
+<script>
+const STYLES = { nordico:"Nórdico", moderno:"Moderno", calido:"Cálido", mediterraneo:"Mediterráneo", clasico:"Clásico", industrial:"Industrial" };
+let style = "nordico", photo = null, results = {}, current = null;
+const $ = (id) => document.getElementById(id);
+
+const box = $("styles");
+for (const [k, v] of Object.entries(STYLES)) {
+  const b = document.createElement("button");
+  b.textContent = v; b.dataset.k = k; if (k === style) b.className = "on";
+  b.onclick = () => { style = k; [...box.children].forEach(x => x.className = x.dataset.k === k ? "on" : ""); };
+  box.appendChild(b);
+}
+
+// Reduce la foto a 1536 px como máximo para que el envío sea ligero
+function loadPhoto(f) {
+  if (!f || !f.type.startsWith("image/")) return;
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 1536 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    photo = c.toDataURL("image/jpeg", 0.88);
+    results = {}; $("thumbs").innerHTML = "";
+    $("drop").innerHTML = `<img src="${photo}" style="max-height:180px;border-radius:8px">`;
+    $("go").disabled = false; $("msg").textContent = "";
+  };
+  img.src = URL.createObjectURL(f);
+}
+$("drop").onclick = () => $("file").click();
+$("file").onchange = (e) => loadPhoto(e.target.files[0]);
+$("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); loadPhoto(e.dataTransfer.files[0]); };
+
+$("go").onclick = async () => {
+  const btn = $("go");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Amueblando… (20-40 s)'; $("msg").textContent = "";
+  try {
+    const r = await fetch("/api/stage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: photo.split(",")[1], mimeType: "image/jpeg", style, room: $("room").value, extra: $("extra").value }),
+    });
+    const d = await r.json().catch(() => ({ error: "Respuesta no válida del servidor" }));
+    if (!r.ok) throw new Error(d.error || "Error");
+    results[style] = `data:${d.mimeType};base64,${d.image}`;
+    show(style);
+  } catch (e) {
+    $("msg").textContent = "No se pudo generar: " + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "Amueblar";
+  }
+};
+
+function show(k) {
+  current = k;
+  $("result").hidden = false;
+  $("before").src = photo; $("after").src = results[k]; $("tagR").textContent = STYLES[k];
+  const t = $("thumbs"); t.innerHTML = "";
+  for (const [key, src] of Object.entries(results)) {
+    const b = document.createElement("button"); if (key === k) b.className = "on";
+    b.innerHTML = `<img src="${src}"><span>${STYLES[key]}</span>`; b.onclick = () => show(key);
+    t.appendChild(b);
+  }
+  $("result").scrollIntoView({ behavior: "smooth" });
+}
+
+$("slider").oninput = (e) => {
+  const v = e.target.value;
+  $("afterWrap").style.clipPath = `inset(0 0 0 ${v}%)`; $("bar").style.left = v + "%";
+};
+$("dl").onclick = () => {
+  const a = document.createElement("a"); a.href = results[current]; a.download = `staging-${current}.png`; a.click();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "app-staging",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}

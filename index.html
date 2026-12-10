@@ -20,7 +20,10 @@
   .photos { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:12px; margin-top:14px; }
   .ph { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#faf8f5; position:relative; }
   .ph img { width:100%; height:110px; object-fit:cover; display:block; }
-  .ph select { border:0; border-top:1px solid var(--line); border-radius:0; font-size:14px; }
+  .ph .ask { font-size:12px; font-weight:600; padding:6px 10px 0; color:var(--acc); }
+  .ph select { border:0; border-radius:0; font-size:15px; font-weight:600; padding:6px 10px 10px; background:transparent; cursor:pointer; }
+  .ph.need { border:2px solid #d9822b; }
+  .ph.need .ask { color:#b4631a; }
   .ph .x { position:absolute; top:6px; right:6px; background:rgba(0,0,0,.6); color:#fff; border:0; border-radius:50%; width:24px; height:24px; cursor:pointer; }
   .styles { display:flex; flex-wrap:wrap; gap:8px; }
   .styles button { padding:9px 14px; border:1px solid var(--line); background:#fff; border-radius:999px; cursor:pointer; font-size:14px; }
@@ -64,6 +67,7 @@
     <h2>1. Fotos del piso</h2>
     <div class="drop" id="drop">Arrastra aquí las fotos o haz clic para elegirlas (puedes elegir varias)</div>
     <input type="file" id="file" accept="image/*" multiple hidden>
+    <p class="note" style="margin-top:10px">Debajo de cada foto, elige qué estancia es: así la IA pone los muebles adecuados.</p>
     <div class="photos" id="photos"></div>
   </section>
 
@@ -122,7 +126,7 @@
 
 <script>
 const STYLES = { nordico:"Nórdico", moderno:"Moderno", calido:"Cálido", mediterraneo:"Mediterráneo", clasico:"Clásico", industrial:"Industrial" };
-const ROOMS = { salon:"Salón", dormitorio:"Dormitorio", infantil:"Dormitorio infantil", comedor:"Comedor", cocina:"Cocina", despacho:"Despacho", bano:"Baño", pasillo:"Pasillo", recibidor:"Recibidor", terraza:"Terraza" };
+const ROOMS = { salon:"Salón", dormitorio:"Dormitorio principal", invitados:"Dormitorio de invitados", infantil:"Habitación de niños", comedor:"Comedor", cocina:"Cocina", despacho:"Despacho", bano:"Baño", pasillo:"Pasillo", recibidor:"Recibidor", terraza:"Terraza" };
 const $ = (id) => document.getElementById(id);
 
 let style = "nordico";
@@ -147,7 +151,7 @@ function renderStyles() {
 function guessRoom(name, idx) {
   const n = name.toLowerCase();
   if (/sal[oó]n|living|estar/.test(n)) return "salon";
-  if (/dorm|habita|bed/.test(n)) return "dormitorio";
+  if (/principal|master/.test(n)) return "dormitorio";
   if (/cocin|kitchen/.test(n)) return "cocina";
   if (/ba[nñ]o|bath/.test(n)) return "bano";
   if (/comedor|dining/.test(n)) return "comedor";
@@ -156,7 +160,8 @@ function guessRoom(name, idx) {
   if (/recibidor|entrada|entrance/.test(n)) return "recibidor";
   if (/terraza|balc|terrace/.test(n)) return "terraza";
   if (/infantil|ni[nñ]o|kid/.test(n)) return "infantil";
-  return idx === 0 ? "salon" : "dormitorio";
+  if (/invitad|guest/.test(n)) return "invitados";
+  return "";
 }
 
 // Reduce cada foto a 1536 px como máximo para que el envío sea ligero
@@ -192,10 +197,13 @@ function renderPhotos() {
   photos.forEach((p) => {
     const d = document.createElement("div"); d.className = "ph";
     d.innerHTML = `<img src="${p.src}" alt=""><button class="x" title="Quitar">×</button>`;
+    const lab = document.createElement("div"); lab.className = "ask"; lab.textContent = "¿Qué estancia es?";
     const sel = document.createElement("select");
+    sel.add(new Option("Elige…", "", false, !p.room));
     for (const [k, v] of Object.entries(ROOMS)) sel.add(new Option(v, k, false, k === p.room));
-    sel.onchange = () => { p.room = sel.value; renderGallery(); };
-    d.appendChild(sel);
+    if (!p.room) d.classList.add("need");
+    sel.onchange = () => { p.room = sel.value; d.classList.toggle("need", !p.room); renderGallery(); updateGo(); };
+    d.appendChild(lab); d.appendChild(sel);
     d.querySelector(".x").onclick = () => {
       if (busy) return;
       photos = photos.filter(x => x !== p);
@@ -213,16 +221,20 @@ $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over
 
 // ---------- Generar ----------
 function roomLabel(p) {
+  if (!p.room) return "Sin estancia";
   const same = photos.filter(x => x.room === p.room);
   return ROOMS[p.room] + (same.length > 1 ? " " + (same.indexOf(p) + 1) : "");
 }
 
 function updateGo() {
   const pending = photos.filter(p => !results[style]?.[p.id]?.src);
-  $("go").disabled = busy || !photos.length;
+  const missing = photos.filter(p => !p.room).length;
+  $("go").disabled = busy || !photos.length || missing > 0;
   if (busy) return;
   const m = $("msg"); m.className = "msg";
+  $("go").textContent = "Amueblar piso";
   if (!photos.length) m.textContent = "Sube al menos una foto.";
+  else if (missing) { m.className = "msg err"; m.textContent = `Indica qué estancia es en ${missing} foto(s) (marcadas en naranja) antes de amueblar.`; }
   else if (!pending.length) { m.textContent = `Todas las fotos ya están en estilo ${STYLES[style]}.`; $("go").textContent = "Repetir todas"; return; }
   else m.textContent = `${pending.length} foto(s) por amueblar en estilo ${STYLES[style]}.`;
   $("go").textContent = "Amueblar piso";

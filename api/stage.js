@@ -15,6 +15,7 @@ const STYLES = {
 const ROOMS = {
   salon: ["living room", "a sofa, armchair, coffee table, TV unit or sideboard, rug, floor lamp, plants, wall art", "beds"],
   dormitorio: ["master bedroom", "a double bed with headboard, bedding and pillows, two bedside tables with lamps, a dresser or wardrobe, rug, curtains", "sofas, coffee tables, dining tables, TV units"],
+  invitados: ["guest bedroom", "a double or single bed with simple neat bedding, one or two bedside tables with lamps, a small chair, a luggage bench or compact wardrobe, rug", "sofas, coffee tables, dining tables, TV units, toys"],
   infantil: ["child's bedroom", "a single bed with colourful bedding, small desk and chair, toy storage, shelves, playful rug", "sofas, double beds, dining tables"],
   comedor: ["dining room", "a dining table with chairs, pendant lamp above the table, sideboard, rug, wall art", "beds, sofas"],
   cocina: ["kitchen", "bar stools or a small dining table, decor on the counters (fruit bowl, plants, small appliances), towels, pendant lights if appropriate. Keep the existing cabinets and appliances", "sofas, beds, rugs in the middle of the floor"],

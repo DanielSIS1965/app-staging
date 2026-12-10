@@ -122,7 +122,7 @@
 
 <script>
 const STYLES = { nordico:"Nórdico", moderno:"Moderno", calido:"Cálido", mediterraneo:"Mediterráneo", clasico:"Clásico", industrial:"Industrial" };
-const ROOMS = { salon:"Salón", dormitorio:"Dormitorio", comedor:"Comedor", cocina:"Cocina", despacho:"Despacho", bano:"Baño" };
+const ROOMS = { salon:"Salón", dormitorio:"Dormitorio", infantil:"Dormitorio infantil", comedor:"Comedor", cocina:"Cocina", despacho:"Despacho", bano:"Baño", pasillo:"Pasillo", recibidor:"Recibidor", terraza:"Terraza" };
 const $ = (id) => document.getElementById(id);
 
 let style = "nordico";
@@ -152,6 +152,10 @@ function guessRoom(name, idx) {
   if (/ba[nñ]o|bath/.test(n)) return "bano";
   if (/comedor|dining/.test(n)) return "comedor";
   if (/despacho|office/.test(n)) return "despacho";
+  if (/pasillo|hall|corridor/.test(n)) return "pasillo";
+  if (/recibidor|entrada|entrance/.test(n)) return "recibidor";
+  if (/terraza|balc|terrace/.test(n)) return "terraza";
+  if (/infantil|ni[nñ]o|kid/.test(n)) return "infantil";
   return idx === 0 ? "salon" : "dormitorio";
 }
 

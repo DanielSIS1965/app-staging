@@ -5,168 +5,335 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staging virtual</title>
 <style>
-  :root { --bg:#f6f3ee; --ink:#1f1d1a; --mute:#6b655c; --line:#ddd6cb; --acc:#2f5d50; }
+  :root { --bg:#f6f3ee; --ink:#1f1d1a; --mute:#6b655c; --line:#ddd6cb; --acc:#2f5d50; --err:#a33; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
-  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
   h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 0 0 14px; }
   p.sub { color: var(--mute); margin: 0 0 28px; }
   .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:20px; }
-  label.t { display:block; font-weight:600; margin-bottom:8px; }
-  .drop { border:2px dashed var(--line); border-radius:12px; padding:28px; text-align:center; color:var(--mute); cursor:pointer; }
+  label.t { display:block; font-weight:600; margin-bottom:6px; font-size:14px; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:24px; text-align:center; color:var(--mute); cursor:pointer; }
   .drop.over { border-color: var(--acc); background:#eef4f1; }
-  .row { display:flex; gap:16px; flex-wrap:wrap; }
-  .row > div { flex:1 1 220px; }
-  select, input[type=text] { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:15px; }
+  select, input[type=text], textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:15px; font-family:inherit; }
+  .photos { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:12px; margin-top:14px; }
+  .ph { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#faf8f5; position:relative; }
+  .ph img { width:100%; height:110px; object-fit:cover; display:block; }
+  .ph select { border:0; border-top:1px solid var(--line); border-radius:0; font-size:14px; }
+  .ph .x { position:absolute; top:6px; right:6px; background:rgba(0,0,0,.6); color:#fff; border:0; border-radius:50%; width:24px; height:24px; cursor:pointer; }
   .styles { display:flex; flex-wrap:wrap; gap:8px; }
   .styles button { padding:9px 14px; border:1px solid var(--line); background:#fff; border-radius:999px; cursor:pointer; font-size:14px; }
   .styles button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
-  .go { background:var(--acc); color:#fff; border:0; padding:13px 22px; border-radius:10px; font-size:16px; cursor:pointer; }
+  .styles button .n { font-size:11px; opacity:.8; margin-left:4px; }
+  .go { background:var(--acc); color:#fff; border:0; padding:12px 20px; border-radius:10px; font-size:15px; cursor:pointer; }
+  .go.sec { background:#fff; color:var(--acc); border:1px solid var(--acc); }
   .go:disabled { opacity:.5; cursor:default; }
-  .msg { margin-top:12px; color:#a33; min-height:1em; }
-  .cmp { position:relative; width:100%; border-radius:12px; overflow:hidden; user-select:none; background:#ddd; }
-  .cmp img { display:block; width:100%; }
+  .bar-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:18px; }
+  .msg { color:var(--mute); font-size:14px; }
+  .msg.err { color:var(--err); }
+  .prog { height:6px; background:#eee; border-radius:3px; overflow:hidden; margin-top:12px; }
+  .prog div { height:100%; width:0; background:var(--acc); transition: width .3s; }
+  .gallery { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:16px; }
+  .card { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+  .card .head { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; font-size:14px; font-weight:600; }
+  .card .head .acts button { background:none; border:0; color:var(--acc); cursor:pointer; font-size:13px; padding:4px 6px; }
+  .cmp { position:relative; width:100%; aspect-ratio: 4 / 3; overflow:hidden; user-select:none; background:#ddd; }
+  .cmp img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .cmp .after { position:absolute; inset:0; clip-path: inset(0 0 0 50%); }
-  .cmp .after img { height:100%; object-fit:cover; }
-  .cmp .bar { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#fff; box-shadow:0 0 6px rgba(0,0,0,.4); pointer-events:none; }
-  .cmp input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; }
-  .tag { position:absolute; top:10px; padding:4px 10px; border-radius:6px; background:rgba(0,0,0,.6); color:#fff; font-size:13px; }
-  .tag.l { left:10px; } .tag.r { right:10px; }
-  .note { font-size:13px; color:var(--mute); margin-top:10px; }
-  .thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .thumbs button { border:2px solid transparent; padding:0; border-radius:8px; overflow:hidden; cursor:pointer; background:none; }
-  .thumbs button.on { border-color: var(--acc); }
-  .thumbs img { width:96px; height:64px; object-fit:cover; display:block; }
-  .thumbs span { display:block; font-size:12px; text-align:center; padding:2px; }
-  .spin { display:inline-block; width:16px; height:16px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:s 1s linear infinite; vertical-align:-3px; margin-right:6px; }
+  .cmp .line { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#fff; box-shadow:0 0 6px rgba(0,0,0,.4); pointer-events:none; }
+  .cmp input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; margin:0; }
+  .tag { position:absolute; top:8px; padding:3px 8px; border-radius:6px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; }
+  .tag.l { left:8px; } .tag.r { right:8px; }
+  .state { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.7); font-size:14px; color:var(--mute); text-align:center; padding:12px; }
+  .state.err { color:var(--err); }
+  .note { font-size:13px; color:var(--mute); margin:12px 0 0; }
+  .grid2 { display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:12px; }
+  textarea { min-height: 320px; line-height:1.5; }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:s 1s linear infinite; vertical-align:-2px; margin-right:6px; }
   @keyframes s { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 <main>
   <h1>Staging virtual</h1>
-  <p class="sub">Sube la foto de una habitación vacía, elige un estilo y mira el antes y el después.</p>
+  <p class="sub">Sube las fotos del piso vacío, elige un estilo y amuebla todas las estancias de una vez. Después, redacta el anuncio.</p>
 
+  <!-- 1. Fotos -->
   <section class="panel">
-    <label class="t">1. Foto de la habitación</label>
-    <div class="drop" id="drop">Arrastra aquí la foto o haz clic para elegirla</div>
-    <input type="file" id="file" accept="image/*" hidden>
-
-    <div class="row" style="margin-top:18px">
-      <div>
-        <label class="t">2. Tipo de estancia</label>
-        <select id="room">
-          <option value="salon">Salón</option>
-          <option value="dormitorio">Dormitorio</option>
-          <option value="comedor">Comedor</option>
-          <option value="cocina">Cocina</option>
-          <option value="despacho">Despacho</option>
-          <option value="bano">Baño</option>
-        </select>
-      </div>
-      <div>
-        <label class="t">Detalle opcional</label>
-        <input type="text" id="extra" placeholder="p. ej. sofá verde, mesa redonda">
-      </div>
-    </div>
-
-    <label class="t" style="margin-top:18px">3. Estilo</label>
-    <div class="styles" id="styles"></div>
-
-    <div style="margin-top:20px"><button class="go" id="go" disabled>Amueblar</button></div>
-    <div class="msg" id="msg"></div>
+    <h2>1. Fotos del piso</h2>
+    <div class="drop" id="drop">Arrastra aquí las fotos o haz clic para elegirlas (puedes elegir varias)</div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="photos" id="photos"></div>
   </section>
 
-  <section class="panel" id="result" hidden>
-    <label class="t">Antes / después</label>
-    <div class="cmp" id="cmp">
-      <img id="before" alt="Antes">
-      <div class="after" id="afterWrap"><img id="after" alt="Después"></div>
-      <div class="bar" id="bar"></div>
-      <span class="tag l">Antes</span><span class="tag r" id="tagR">Después</span>
-      <input type="range" min="0" max="100" value="50" id="slider" aria-label="Comparar">
+  <!-- 2. Estilo -->
+  <section class="panel">
+    <h2>2. Estilo para todo el piso</h2>
+    <div class="styles" id="styles"></div>
+    <div style="margin-top:14px">
+      <label class="t" for="extra">Detalle opcional para todas las fotos</label>
+      <input type="text" id="extra" placeholder="p. ej. tonos verdes, plantas grandes">
     </div>
-    <div class="thumbs" id="thumbs"></div>
+    <div class="bar-row">
+      <button class="go" id="go" disabled>Amueblar piso</button>
+      <span class="msg" id="msg">Sube al menos una foto.</span>
+    </div>
+    <div class="prog" id="prog" hidden><div></div></div>
+  </section>
+
+  <!-- Resultados -->
+  <section class="panel" id="result" hidden>
+    <div class="bar-row" style="margin:0 0 14px; justify-content:space-between">
+      <h2 style="margin:0" id="resTitle">Antes / después</h2>
+      <button class="go sec" id="dlAll">Descargar todas</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
     <p class="note">Recreación virtual: se amuebla la estancia, no cambian paredes, vistas ni metros.</p>
-    <button class="go" id="dl" style="margin-top:6px">Descargar imagen</button>
+  </section>
+
+  <!-- 3. Anuncio -->
+  <section class="panel">
+    <h2>3. Anuncio del piso</h2>
+    <div class="grid2">
+      <div><label class="t" for="operacion">Operación</label>
+        <select id="operacion"><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></div>
+      <div><label class="t" for="tipo">Tipo</label>
+        <select id="tipo"><option>piso</option><option>ático</option><option>dúplex</option><option>apartamento</option><option>casa</option><option>chalet</option><option>estudio</option></select></div>
+      <div><label class="t" for="ciudad">Ciudad</label><input type="text" id="ciudad" placeholder="p. ej. Alicante"></div>
+      <div><label class="t" for="zona">Zona o barrio</label><input type="text" id="zona" placeholder="p. ej. Centro"></div>
+      <div><label class="t" for="metros">Metros (m²)</label><input type="text" id="metros" inputmode="numeric" placeholder="p. ej. 90"></div>
+      <div><label class="t" for="habitaciones">Habitaciones</label><input type="text" id="habitaciones" inputmode="numeric" placeholder="p. ej. 3"></div>
+      <div><label class="t" for="banos">Baños</label><input type="text" id="banos" inputmode="numeric" placeholder="p. ej. 2"></div>
+      <div><label class="t" for="precio">Precio</label><input type="text" id="precio" placeholder="p. ej. 185.000 €"></div>
+    </div>
+    <div style="margin-top:12px"><label class="t" for="extras">Extras</label>
+      <input type="text" id="extras" placeholder="ascensor, terraza, garaje, reformado, cerca de la playa…"></div>
+    <div class="bar-row">
+      <button class="go" id="adGo">Redactar anuncio</button>
+      <span class="msg" id="adMsg"></span>
+    </div>
+    <div id="adBox" hidden style="margin-top:14px">
+      <textarea id="adText"></textarea>
+      <div class="bar-row" style="margin-top:10px"><button class="go sec" id="adCopy">Copiar anuncio</button></div>
+    </div>
   </section>
 </main>
 
 <script>
 const STYLES = { nordico:"Nórdico", moderno:"Moderno", calido:"Cálido", mediterraneo:"Mediterráneo", clasico:"Clásico", industrial:"Industrial" };
-let style = "nordico", photo = null, results = {}, current = null;
+const ROOMS = { salon:"Salón", dormitorio:"Dormitorio", comedor:"Comedor", cocina:"Cocina", despacho:"Despacho", bano:"Baño" };
 const $ = (id) => document.getElementById(id);
 
-const box = $("styles");
-for (const [k, v] of Object.entries(STYLES)) {
-  const b = document.createElement("button");
-  b.textContent = v; b.dataset.k = k; if (k === style) b.className = "on";
-  b.onclick = () => { style = k; [...box.children].forEach(x => x.className = x.dataset.k === k ? "on" : ""); };
-  box.appendChild(b);
+let style = "nordico";
+let photos = [];          // { id, src, room }
+const results = {};       // results[style][photoId] = { src } | { error } | { loading:true }
+let busy = false, nextId = 1;
+
+// ---------- Estilos ----------
+function renderStyles() {
+  const box = $("styles"); box.innerHTML = "";
+  for (const [k, v] of Object.entries(STYLES)) {
+    const done = photos.filter(p => results[k]?.[p.id]?.src).length;
+    const b = document.createElement("button");
+    b.className = k === style ? "on" : "";
+    b.innerHTML = v + (done ? `<span class="n">✓ ${done}</span>` : "");
+    b.onclick = () => { if (busy) return; style = k; renderStyles(); renderGallery(); updateGo(); };
+    box.appendChild(b);
+  }
 }
 
-// Reduce la foto a 1536 px como máximo para que el envío sea ligero
-function loadPhoto(f) {
-  if (!f || !f.type.startsWith("image/")) return;
-  const img = new Image();
-  img.onload = () => {
-    const s = Math.min(1, 1536 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    photo = c.toDataURL("image/jpeg", 0.88);
-    results = {}; $("thumbs").innerHTML = "";
-    $("drop").innerHTML = `<img src="${photo}" style="max-height:180px;border-radius:8px">`;
-    $("go").disabled = false; $("msg").textContent = "";
-  };
-  img.src = URL.createObjectURL(f);
+// ---------- Fotos ----------
+function guessRoom(name, idx) {
+  const n = name.toLowerCase();
+  if (/sal[oó]n|living|estar/.test(n)) return "salon";
+  if (/dorm|habita|bed/.test(n)) return "dormitorio";
+  if (/cocin|kitchen/.test(n)) return "cocina";
+  if (/ba[nñ]o|bath/.test(n)) return "bano";
+  if (/comedor|dining/.test(n)) return "comedor";
+  if (/despacho|office/.test(n)) return "despacho";
+  return idx === 0 ? "salon" : "dormitorio";
 }
+
+// Reduce cada foto a 1536 px como máximo para que el envío sea ligero
+function readPhoto(f) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 1536 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL("image/jpeg", 0.88));
+    };
+    img.onerror = ko;
+    img.src = URL.createObjectURL(f);
+  });
+}
+
+async function addFiles(files) {
+  const list = [...files].filter(f => f.type.startsWith("image/"));
+  for (const f of list) {
+    try {
+      const src = await readPhoto(f);
+      photos.push({ id: nextId++, src, room: guessRoom(f.name, photos.length) });
+    } catch { /* foto ilegible: se ignora */ }
+  }
+  renderPhotos(); renderStyles(); renderGallery(); updateGo();
+}
+
+function renderPhotos() {
+  const box = $("photos"); box.innerHTML = "";
+  photos.forEach((p) => {
+    const d = document.createElement("div"); d.className = "ph";
+    d.innerHTML = `<img src="${p.src}" alt=""><button class="x" title="Quitar">×</button>`;
+    const sel = document.createElement("select");
+    for (const [k, v] of Object.entries(ROOMS)) sel.add(new Option(v, k, false, k === p.room));
+    sel.onchange = () => { p.room = sel.value; renderGallery(); };
+    d.appendChild(sel);
+    d.querySelector(".x").onclick = () => {
+      if (busy) return;
+      photos = photos.filter(x => x !== p);
+      renderPhotos(); renderStyles(); renderGallery(); updateGo();
+    };
+    box.appendChild(d);
+  });
+}
+
 $("drop").onclick = () => $("file").click();
-$("file").onchange = (e) => loadPhoto(e.target.files[0]);
+$("file").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
 $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
 $("drop").ondragleave = () => $("drop").classList.remove("over");
-$("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); loadPhoto(e.dataTransfer.files[0]); };
+$("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); addFiles(e.dataTransfer.files); };
 
-$("go").onclick = async () => {
-  const btn = $("go");
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Amueblando… (20-40 s)'; $("msg").textContent = "";
+// ---------- Generar ----------
+function roomLabel(p) {
+  const same = photos.filter(x => x.room === p.room);
+  return ROOMS[p.room] + (same.length > 1 ? " " + (same.indexOf(p) + 1) : "");
+}
+
+function updateGo() {
+  const pending = photos.filter(p => !results[style]?.[p.id]?.src);
+  $("go").disabled = busy || !photos.length;
+  if (busy) return;
+  const m = $("msg"); m.className = "msg";
+  if (!photos.length) m.textContent = "Sube al menos una foto.";
+  else if (!pending.length) { m.textContent = `Todas las fotos ya están en estilo ${STYLES[style]}.`; $("go").textContent = "Repetir todas"; return; }
+  else m.textContent = `${pending.length} foto(s) por amueblar en estilo ${STYLES[style]}.`;
+  $("go").textContent = "Amueblar piso";
+}
+
+async function stageOne(p, st) {
+  results[st] ??= {};
+  results[st][p.id] = { loading: true };
+  if (st === style) renderGallery();
   try {
     const r = await fetch("/api/stage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ image: photo.split(",")[1], mimeType: "image/jpeg", style, room: $("room").value, extra: $("extra").value }),
+      body: JSON.stringify({ image: p.src.split(",")[1], mimeType: "image/jpeg", style: st, room: p.room, extra: $("extra").value }),
     });
-    const d = await r.json().catch(() => ({ error: "Respuesta no válida del servidor" }));
-    if (!r.ok) throw new Error(d.error || "Error");
-    results[style] = `data:${d.mimeType};base64,${d.image}`;
-    show(style);
+    const d = await r.json().catch(() => ({ error: "Respuesta no válida del servidor (¿tiempo agotado?)" }));
+    if (!r.ok) throw new Error(d.error || "Error " + r.status);
+    results[st][p.id] = { src: `data:${d.mimeType};base64,${d.image}` };
   } catch (e) {
-    $("msg").textContent = "No se pudo generar: " + e.message;
-  } finally {
-    btn.disabled = false; btn.textContent = "Amueblar";
+    results[st][p.id] = { error: e.message };
   }
-};
-
-function show(k) {
-  current = k;
-  $("result").hidden = false;
-  $("before").src = photo; $("after").src = results[k]; $("tagR").textContent = STYLES[k];
-  const t = $("thumbs"); t.innerHTML = "";
-  for (const [key, src] of Object.entries(results)) {
-    const b = document.createElement("button"); if (key === k) b.className = "on";
-    b.innerHTML = `<img src="${src}"><span>${STYLES[key]}</span>`; b.onclick = () => show(key);
-    t.appendChild(b);
-  }
-  $("result").scrollIntoView({ behavior: "smooth" });
+  if (st === style) renderGallery();
+  renderStyles();
 }
 
-$("slider").oninput = (e) => {
-  const v = e.target.value;
-  $("afterWrap").style.clipPath = `inset(0 0 0 ${v}%)`; $("bar").style.left = v + "%";
+async function runBatch(list) {
+  if (busy || !list.length) return;
+  busy = true; updateGo();
+  const st = style, btn = $("go"), bar = $("prog");
+  btn.disabled = true; bar.hidden = false;
+  let done = 0, failed = 0;
+  for (const p of list) {
+    $("msg").className = "msg";
+    $("msg").innerHTML = `<span class="spin"></span>Amueblando ${roomLabel(p)} (${done + 1} de ${list.length})… 20-40 s por foto`;
+    bar.firstElementChild.style.width = (done / list.length * 100) + "%";
+    await stageOne(p, st);
+    if (results[st][p.id].error) failed++;
+    done++;
+  }
+  bar.firstElementChild.style.width = "100%";
+  busy = false; updateGo();
+  setTimeout(() => { bar.hidden = true; }, 800);
+  if (failed) { $("msg").className = "msg err"; $("msg").textContent = `${failed} foto(s) fallaron. Pulsa "Repetir" en esa foto para intentarlo otra vez.`; }
+}
+
+$("go").onclick = () => {
+  const pending = photos.filter(p => !results[style]?.[p.id]?.src);
+  runBatch(pending.length ? pending : [...photos]);
 };
-$("dl").onclick = () => {
-  const a = document.createElement("a"); a.href = results[current]; a.download = `staging-${current}.png`; a.click();
+
+// ---------- Galería ----------
+function renderGallery() {
+  const g = $("gallery"); g.innerHTML = "";
+  const any = photos.some(p => results[style]?.[p.id]);
+  $("result").hidden = !any;
+  $("resTitle").textContent = `Antes / después · ${STYLES[style]}`;
+  if (!any) return;
+  for (const p of photos) {
+    const r = results[style]?.[p.id];
+    const c = document.createElement("div"); c.className = "card";
+    let inner = `<img src="${p.src}" alt="Antes">`;
+    if (r?.src) inner += `<div class="after"><img src="${r.src}" alt="Después"></div><div class="line"></div>
+      <span class="tag l">Antes</span><span class="tag r">${STYLES[style]}</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Comparar">`;
+    else if (r?.loading) inner += `<div class="state"><span><span class="spin"></span>Amueblando…</span></div>`;
+    else if (r?.error) inner += `<div class="state err">No se pudo generar: ${r.error.replace(/</g, "&lt;")}</div>`;
+    else inner += `<div class="state">Pendiente</div>`;
+    c.innerHTML = `<div class="head"><span>${roomLabel(p)}</span><span class="acts">
+        ${r?.src ? '<button data-a="dl">Descargar</button>' : ""}
+        ${r && !r.loading ? '<button data-a="redo">Repetir</button>' : ""}</span></div>
+      <div class="cmp">${inner}</div>`;
+    const range = c.querySelector("input[type=range]");
+    if (range) range.oninput = () => {
+      c.querySelector(".after").style.clipPath = `inset(0 0 0 ${range.value}%)`;
+      c.querySelector(".line").style.left = range.value + "%";
+    };
+    c.querySelector('[data-a="dl"]')?.addEventListener("click", () => download(r.src, `${roomLabel(p)}-${style}`));
+    c.querySelector('[data-a="redo"]')?.addEventListener("click", () => runBatch([p]));
+    g.appendChild(c);
+  }
+}
+
+function download(src, name) {
+  const a = document.createElement("a"); a.href = src;
+  a.download = name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-") + ".png";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$("dlAll").onclick = async () => {
+  for (const p of photos) {
+    const r = results[style]?.[p.id];
+    if (r?.src) { download(r.src, `${roomLabel(p)}-${style}`); await new Promise(ok => setTimeout(ok, 400)); }
+  }
 };
+
+// ---------- Anuncio ----------
+$("adGo").onclick = async () => {
+  const btn = $("adGo"), m = $("adMsg");
+  btn.disabled = true; m.className = "msg"; m.innerHTML = '<span class="spin"></span>Redactando…';
+  const body = { estilo: photos.some(p => results[style]?.[p.id]?.src) ? style : "", estancias: photos.map(roomLabel) };
+  for (const k of ["operacion", "tipo", "ciudad", "zona", "metros", "habitaciones", "banos", "precio", "extras"]) body[k] = $(k).value;
+  try {
+    const r = await fetch("/api/listing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({ error: "Respuesta no válida del servidor" }));
+    if (!r.ok) throw new Error(d.error || "Error " + r.status);
+    $("adText").value = d.text; $("adBox").hidden = false; m.textContent = "Revisa el texto y edítalo si quieres.";
+  } catch (e) {
+    m.className = "msg err"; m.textContent = "No se pudo redactar: " + e.message;
+  } finally { btn.disabled = false; }
+};
+$("adCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("adText").value); $("adMsg").textContent = "Anuncio copiado."; }
+  catch { $("adText").select(); document.execCommand("copy"); $("adMsg").textContent = "Anuncio copiado."; }
+};
+
+renderStyles(); updateGo();
 </script>
 </body>
 </html>

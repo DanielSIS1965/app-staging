@@ -20,3 +20,8 @@ La IA de imagen es Gemini (Google). La clave va guardada en Vercel, no en la pá
 ## Opcional
 - Variable `GEMINI_MODEL` para cambiar de modelo (por defecto `gemini-2.5-flash-image`;
   alternativa más nueva: `gemini-3.1-flash-image`).
+
+## Piso completo (paso 2)
+- Sube varias fotos, asigna a cada una su estancia y pulsa "Amueblar piso": se generan una a una en el estilo elegido.
+- Cambia de estilo y vuelve a pulsar para tener otra versión. "Repetir" rehace solo una foto.
+- "Redactar anuncio" usa `api/listing.js` con la misma clave (`GEMINI_API_KEY`). Modelo de texto: variable `GEMINI_TEXT_MODEL` (por defecto `gemini-2.5-flash`).

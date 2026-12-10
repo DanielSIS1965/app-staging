@@ -1,3 +1,4 @@
+import { checkAdmin } from "./_auth.js";
 // Función de servidor (Vercel): recibe la foto y el estilo, llama a Gemini y devuelve la imagen amueblada.
 // La clave GEMINI_API_KEY se guarda en Vercel (Settings > Environment Variables), nunca en la página.
 
@@ -28,6 +29,7 @@ const ROOMS = {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Usa POST" });
+  if (!checkAdmin(req, res)) return;
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "Falta la clave GEMINI_API_KEY en Vercel" });

@@ -1,3 +1,4 @@
+import { checkAdmin } from "./_auth.js";
 // Función de servidor (Vercel): redacta el anuncio del piso con Gemini (texto).
 // Usa la misma clave GEMINI_API_KEY. Modelo de texto configurable con GEMINI_TEXT_MODEL.
 
@@ -8,6 +9,7 @@ const STYLE_NAMES = {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Usa POST" });
+  if (!checkAdmin(req, res)) return;
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: "Falta la clave GEMINI_API_KEY en Vercel" });
 

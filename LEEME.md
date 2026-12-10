@@ -25,3 +25,9 @@ La IA de imagen es Gemini (Google). La clave va guardada en Vercel, no en la pá
 - Sube varias fotos, asigna a cada una su estancia y pulsa "Amueblar piso": se generan una a una en el estilo elegido.
 - Cambia de estilo y vuelve a pulsar para tener otra versión. "Repetir" rehace solo una foto.
 - "Redactar anuncio" usa `api/listing.js` con la misma clave (`GEMINI_API_KEY`). Modelo de texto: variable `GEMINI_TEXT_MODEL` (por defecto `gemini-2.5-flash`).
+
+## Inmobiliaria + comprador (paso 3)
+- La parte privada (`/`) pide contraseña: variable `ADMIN_PASSWORD` en Vercel.
+- "Publicar piso" guarda las fotos en Vercel Blob (Storage → Blob, crea la variable `BLOB_READ_WRITE_TOKEN`) y da un enlace público `/p/<id>`.
+- La página pública (`piso.html`) solo muestra lo ya generado: no llama a Gemini, así que las visitas no gastan saldo.
+- "Pisos publicados" permite copiar el enlace o despublicar (borra la página y sus imágenes).

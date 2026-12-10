@@ -1,0 +1,15 @@
+header.site { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
+header.site .wrap, footer.site .wrap { max-width:1080px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+header.site .brand { display:flex; align-items:center; text-decoration:none; color:var(--ink); }
+header.site .brand img { max-height:48px; max-width:200px; display:block; }
+header.site .brand-name { font-weight:700; font-size:19px; }
+header.site nav, footer.site nav { display:flex; gap:6px 18px; flex-wrap:wrap; }
+header.site nav a { color:var(--ink); text-decoration:none; font-size:15px; padding:6px 2px; border-bottom:2px solid transparent; }
+header.site nav a:hover { border-color:var(--acc); color:var(--acc); }
+footer.site { border-top:1px solid var(--line); margin-top:40px; font-size:13px; color:var(--mute); }
+footer.site a { color:var(--mute); }
+#cookieBanner { position:fixed; left:16px; right:16px; bottom:16px; max-width:760px; margin:0 auto; background:#1f1d1a; color:#fff; border-radius:12px; padding:14px 16px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; z-index:50; box-shadow:0 6px 24px rgba(0,0,0,.25); font-size:14px; }
+#cookieBanner p { margin:0; flex:1 1 320px; line-height:1.45; }
+#cookieBanner a { color:#cfe3db; }
+#cookieBanner button { border:0; border-radius:8px; padding:9px 14px; cursor:pointer; font-size:14px; background:#cfe3db; color:#1f1d1a; margin-left:6px; }
+#cookieBanner button.sec { background:transparent; color:#fff; border:1px solid #888; }

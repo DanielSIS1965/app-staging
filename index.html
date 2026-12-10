@@ -68,19 +68,50 @@
   .mine .tx small { color:var(--mute); }
   .mine button { background:none; border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; font-size:13px; }
   .mine button.del { color:var(--err); }
-  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
-  .top button { background:none; border:0; color:var(--mute); cursor:pointer; font-size:13px; text-decoration:underline; }
+  header.app { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header.app .wrap { max-width:1080px; margin:0 auto; padding:10px 20px 0; }
+  header.app .row1 { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  header.app .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); }
+  header.app .brand img { max-height:44px; max-width:190px; display:block; }
+  header.app .brand b { font-size:18px; }
+  header.app .row1 button { background:none; border:0; color:var(--mute); cursor:pointer; font-size:13px; text-decoration:underline; }
+  nav.tabs { display:flex; gap:4px; overflow-x:auto; margin-top:8px; }
+  nav.tabs a { padding:10px 14px; text-decoration:none; color:var(--mute); font-size:15px; border-bottom:3px solid transparent; white-space:nowrap; }
+  nav.tabs a.on { color:var(--acc); border-color:var(--acc); font-weight:600; }
+  nav.tabs a .n { display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:9px; background:#eef4f1; color:var(--acc); font-size:12px; text-align:center; }
+  .logoPrev { display:flex; align-items:center; gap:14px; margin:6px 0 4px; }
+  .logoPrev .box { width:200px; height:70px; border:1px dashed var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; background:#faf8f5; color:var(--mute); font-size:13px; overflow:hidden; }
+  .logoPrev img { max-width:100%; max-height:100%; }
+  .vprev video, .vprev canvas { width:100%; max-width:720px; border-radius:10px; background:#000; display:block; }
+  .clipsAdm { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; margin-top:12px; }
+  .clipsAdm .c { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#faf8f5; }
+  .clipsAdm .c img, .clipsAdm .c video { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:#ddd; }
+  .clipsAdm .c .b { padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:14px; }
+  .clipsAdm .c button { background:none; border:1px solid var(--acc); color:var(--acc); border-radius:8px; padding:5px 9px; cursor:pointer; font-size:13px; }
+  .clipsAdm .c button:disabled { opacity:.5; }
   @keyframes s { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
+<header class="app"><div class="wrap">
+  <div class="row1">
+    <a class="brand" id="brand" href="#fotos"><b>Staging virtual</b></a>
+    <button id="logout">Cerrar sesión</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#fotos" data-tab="fotos">1. Fotos y estilos</a>
+    <a href="#anuncio" data-tab="anuncio">2. Anuncio</a>
+    <a href="#video" data-tab="video">3. Vídeo</a>
+    <a href="#publicar" data-tab="publicar">4. Publicar</a>
+    <a href="#pisos" data-tab="pisos">Mis pisos</a>
+    <a href="#empresa" data-tab="empresa">Mi empresa</a>
+  </nav>
+</div></header>
 <main>
-  <div class="top"><h1>Staging virtual</h1><button id="logout">Cerrar sesión</button></div>
-  <p class="sub">Sube las fotos del piso vacío, elige un estilo y amuebla todas las estancias de una vez. Después, redacta el anuncio.</p>
 
   <!-- 1. Fotos -->
-  <section class="panel">
-    <h2>1. Fotos del piso</h2>
+  <section class="panel" data-tab="fotos">
+    <h2>Fotos del piso</h2>
     <div class="drop" id="drop">Arrastra aquí las fotos o haz clic para elegirlas (puedes elegir varias)</div>
     <input type="file" id="file" accept="image/*" multiple hidden>
     <p class="note" style="margin-top:10px">Debajo de cada foto, elige qué estancia es: así la IA pone los muebles adecuados.</p>
@@ -88,8 +119,8 @@
   </section>
 
   <!-- 2. Estilo -->
-  <section class="panel">
-    <h2>2. Estilo para todo el piso</h2>
+  <section class="panel" data-tab="fotos">
+    <h2>Estilo para todo el piso</h2>
     <div class="styles" id="styles"></div>
     <div style="margin-top:14px">
       <label class="t" for="extra">Detalle opcional para todas las fotos</label>
@@ -103,7 +134,7 @@
   </section>
 
   <!-- Resultados -->
-  <section class="panel" id="result" hidden>
+  <section class="panel" id="result" data-tab="fotos" hidden>
     <div class="bar-row" style="margin:0 0 14px; justify-content:space-between">
       <h2 style="margin:0" id="resTitle">Antes / después</h2>
       <button class="go sec" id="dlAll">Descargar todas</button>
@@ -113,8 +144,8 @@
   </section>
 
   <!-- 3. Anuncio -->
-  <section class="panel">
-    <h2>3. Anuncio del piso</h2>
+  <section class="panel" data-tab="anuncio">
+    <h2>Anuncio del piso</h2>
     <div class="grid2">
       <div><label class="t" for="operacion">Operación</label>
         <select id="operacion"><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></div>
@@ -138,14 +169,43 @@
       <div class="bar-row" style="margin-top:10px"><button class="go sec" id="adCopy">Copiar anuncio</button></div>
     </div>
   </section>
+  <!-- 3. Vídeo -->
+  <section class="panel" data-tab="video">
+    <h2>Vídeo recorrido (gratis)</h2>
+    <p class="msg" style="margin:-6px 0 12px">Une las fotos amuebladas del estilo elegido con movimiento suave de cámara, tu logo y los datos del piso. Se hace en tu navegador y no cuesta nada. Tarda lo mismo que dura el vídeo.</p>
+    <div class="grid2">
+      <div><label class="t" for="vaStyle">Estilo</label><select id="vaStyle"></select></div>
+      <div><label class="t" for="vaSecs">Segundos por estancia</label><select id="vaSecs"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+      <div><label class="t" for="vaBefore">Mostrar antes/después</label><select id="vaBefore"><option value="1" selected>Sí, con cortinilla</option><option value="0">No, solo amueblado</option></select></div>
+    </div>
+    <div class="bar-row">
+      <button class="go" id="vaGo" disabled>Crear vídeo recorrido</button>
+      <span class="msg" id="vaMsg">Primero amuebla el piso en al menos un estilo.</span>
+    </div>
+    <div class="vprev" style="margin-top:14px"><canvas id="vaCanvas" width="1280" height="720" hidden></canvas><video id="vaVideo" controls playsinline hidden></video></div>
+    <div class="bar-row" id="vaActs" hidden><button class="go sec" id="vaDl">Descargar vídeo</button></div>
+  </section>
+
+  <section class="panel" data-tab="video">
+    <h2>Vídeo con IA por estancia (opcional, de pago)</h2>
+    <p class="msg" style="margin:-6px 0 6px">La IA crea un clip de unos 8 segundos en el que la cámara entra en la habitación. Coste aproximado: <b>0,56 $ por clip</b> (720p). Tarda de 1 a 4 minutos por clip. Revisa el resultado: a veces cambia algún detalle.</p>
+    <div class="clipsAdm" id="clipsAdm"><span class="msg">Primero amuebla el piso en al menos un estilo.</span></div>
+    <div class="bar-row" id="clipsActs" hidden><button class="go sec" id="clipsJoin">Unir clips en un solo vídeo</button><span class="msg" id="clipsMsg"></span></div>
+    <div class="vprev" style="margin-top:12px"><video id="clipsVideo" controls playsinline hidden></video></div>
+  </section>
+
   <!-- 4. Publicar -->
-  <section class="panel">
-    <h2>4. Publicar el piso para compradores</h2>
+  <section class="panel" data-tab="publicar">
+    <h2>Publicar el piso para compradores</h2>
     <p class="msg" style="margin:-6px 0 12px">Se crea una página pública con el antes y el después y los estilos que elijas. Los compradores solo ven, no generan nada.</p>
     <label class="t">Estilos que verá el comprador</label>
     <div class="checks" id="pubStyles"><span class="msg">Primero amuebla el piso en al menos un estilo.</span></div>
+    <label class="t" style="margin-top:12px">Vídeos</label>
+    <div class="checks"><label><input type="checkbox" id="pubVideoA" checked disabled> Vídeo recorrido <small class="msg" id="pubVideoAInfo">(aún no creado)</small></label>
+      <label><input type="checkbox" id="pubClips" checked disabled> Clips con IA <small class="msg" id="pubClipsInfo">(ninguno)</small></label></div>
     <div class="grid2" style="margin-top:12px">
       <div style="grid-column: 1 / -1"><label class="t" for="pubTitulo">Título de la página</label><input type="text" id="pubTitulo" placeholder="p. ej. Piso luminoso en el centro de Alicante"></div>
+      <div style="grid-column: 1 / -1"><p class="msg" style="margin:0">Contacto del piso. Si lo dejas vacío, se usan los datos de "Mi empresa".</p></div>
       <div><label class="t" for="pubNombre">Inmobiliaria o agente</label><input type="text" id="pubNombre" placeholder="p. ej. Inmobiliaria Sol"></div>
       <div><label class="t" for="pubTel">Teléfono</label><input type="text" id="pubTel" placeholder="p. ej. 600 000 000"></div>
       <div><label class="t" for="pubEmail">Email</label><input type="text" id="pubEmail" placeholder="p. ej. info@inmobiliaria.es"></div>
@@ -159,9 +219,38 @@
   </section>
 
   <!-- 5. Mis pisos -->
-  <section class="panel">
+  <section class="panel" data-tab="pisos">
     <div class="bar-row" style="margin:0 0 12px; justify-content:space-between"><h2 style="margin:0">Pisos publicados</h2><button class="go sec" id="mineReload">Actualizar</button></div>
     <div class="mine" id="mine"><span class="msg">Cargando…</span></div>
+  </section>
+
+  <!-- Mi empresa -->
+  <section class="panel" data-tab="empresa">
+    <h2>Mi empresa</h2>
+    <label class="t">Logo</label>
+    <div class="logoPrev"><div class="box" id="logoBox">Sin logo</div>
+      <div><button class="go sec" id="logoPick">Subir logo</button> <button class="go sec" id="logoDel" hidden>Quitar</button>
+      <p class="msg" style="margin:6px 0 0">PNG, JPG, SVG o WEBP. Mejor con fondo transparente.</p></div></div>
+    <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+    <div class="grid2" style="margin-top:14px">
+      <div><label class="t" for="eNombre">Nombre comercial</label><input type="text" id="eNombre" placeholder="p. ej. Inmobiliaria Sol"></div>
+      <div><label class="t" for="eTelefono">Teléfono</label><input type="text" id="eTelefono"></div>
+      <div><label class="t" for="eEmail">Email de contacto</label><input type="text" id="eEmail"></div>
+      <div style="grid-column: 1 / -1"><label class="t" for="eDireccion">Dirección de la oficina (para Google Maps)</label><input type="text" id="eDireccion" placeholder="p. ej. Calle Mayor 1, 03002 Alicante"></div>
+      <div style="grid-column: 1 / -1"><label class="t" for="eMaps">Enlace de Google Maps (opcional, sustituye a la dirección)</label><input type="text" id="eMaps" placeholder="https://maps.app.goo.gl/…"></div>
+    </div>
+    <p class="msg" style="margin:10px 0 0">Al pulsar el logo en las páginas públicas se abrirá Google Maps con esta ubicación. <a href="#" id="mapsTest">Probar</a></p>
+    <h2 style="margin-top:26px">Datos legales</h2>
+    <p class="msg" style="margin:-6px 0 12px">Aparecen en el aviso legal, la política de privacidad y la de cookies. Lo que dejes vacío se mostrará como [pendiente]. Los textos son de ejemplo: conviene que los revise un profesional.</p>
+    <div class="grid2">
+      <div><label class="t" for="eTitular">Titular (persona o empresa)</label><input type="text" id="eTitular"></div>
+      <div><label class="t" for="eNif">NIF / CIF</label><input type="text" id="eNif"></div>
+      <div><label class="t" for="eEmailLegal">Email para privacidad</label><input type="text" id="eEmailLegal"></div>
+      <div style="grid-column: 1 / -1"><label class="t" for="eDomicilio">Domicilio legal</label><input type="text" id="eDomicilio"></div>
+      <div style="grid-column: 1 / -1"><label class="t" for="eRegistro">Datos registrales (opcional, si es sociedad)</label><input type="text" id="eRegistro" placeholder="p. ej. Registro Mercantil de Alicante, Tomo…, Folio…, Hoja…"></div>
+    </div>
+    <div class="bar-row"><button class="go" id="eSave">Guardar</button><span class="msg" id="eMsg"></span></div>
+    <p class="msg" style="margin-top:14px">Ver páginas legales: <a href="/legal/aviso" target="_blank">Aviso legal</a> · <a href="/legal/privacidad" target="_blank">Privacidad</a> · <a href="/legal/cookies" target="_blank">Cookies</a></p>
   </section>
 </main>
 
@@ -422,7 +511,7 @@ const doneStyles = () => Object.keys(STYLES).filter(k => photos.some(p => result
 const pubOff = new Set(); // estilos que la inmobiliaria ha desmarcado a mano
 function renderPubStyles() {
   const box = $("pubStyles"), ds = doneStyles();
-  if (!ds.length) { box.innerHTML = '<span class="msg">Primero amuebla el piso en al menos un estilo.</span>'; $("pubGo").disabled = true; return; }
+  if (!ds.length) { box.innerHTML = '<span class="msg">Primero amuebla el piso en al menos un estilo.</span>'; $("pubGo").disabled = true; window.refreshVideoUI?.(); return; }
   box.innerHTML = "";
   for (const k of ds) {
     const n = photos.filter(p => results[k]?.[p.id]?.src).length;
@@ -432,6 +521,7 @@ function renderPubStyles() {
     box.appendChild(l);
   }
   $("pubGo").disabled = !box.querySelector("input:checked");
+  window.refreshVideoUI?.();
 }
 
 // Convierte cualquier imagen a JPEG de 1600 px como máximo (más ligera para publicar)
@@ -471,8 +561,11 @@ $("pubGo").onclick = async () => {
       j.set(d.url, rooms[idx]); done++;
     }
     const firstLine = ($("adText").value || "").split("\n").find(l => l.trim()) || "";
+    m.innerHTML = '<span class="spin"></span>Subiendo vídeos…';
+    const video = await videoForPublish();
+    const clipsPub = clipsForPublish();
     await api("/api/pisos", { method: "POST", body: JSON.stringify({
-      id: pisoId, estilos, rooms,
+      id: pisoId, estilos, rooms, video, clips: clipsPub,
       titulo: $("pubTitulo").value.trim() || firstLine.trim() || `Piso en ${$("ciudad").value || "venta"}`,
       anuncio: $("adText").value,
       contacto: { nombre: $("pubNombre").value, telefono: $("pubTel").value, email: $("pubEmail").value },
@@ -521,5 +614,6 @@ $("mineReload").onclick = loadMine;
 renderStyles(); updateGo();
 if (PW) loadMine(); else showLogin();
 </script>
+<script src="/js/admin-extra.js"></script>
 </body>
 </html>

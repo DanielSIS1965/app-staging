@@ -31,3 +31,10 @@ La IA de imagen es Gemini (Google). La clave va guardada en Vercel, no en la pá
 - "Publicar piso" guarda las fotos en Vercel Blob (Storage → Blob, crea la variable `BLOB_READ_WRITE_TOKEN`) y da un enlace público `/p/<id>`.
 - La página pública (`piso.html`) solo muestra lo ya generado: no llama a Gemini, así que las visitas no gastan saldo.
 - "Pisos publicados" permite copiar el enlace o despublicar (borra la página y sus imágenes).
+
+## Logo, legal y vídeos (paso 4)
+- Menú por pestañas: Fotos y estilos · Anuncio · Vídeo · Publicar · Mis pisos · Mi empresa.
+- **Mi empresa** (`api/config.js`): logo, nombre, teléfono, email, dirección o enlace de Google Maps (al pulsar el logo en las páginas públicas) y datos legales. Se guarda en Blob (`config/empresa.json`).
+- **Legal** (`legal.html`, rutas `/legal/aviso`, `/legal/privacidad`, `/legal/cookies`): textos de ejemplo que se rellenan con los datos de Mi empresa; lo vacío sale como [pendiente]. Banner de cookies en `js/public.js` (hoy solo almacenamiento técnico; si se añade analítica, cargarla en `window.onCookieConsent`). Revisar con un profesional.
+- **Vídeo recorrido gratis**: se graba en el navegador (canvas + MediaRecorder) y al publicar se sube directo a Blob (`api/blob-token.js`, `vendor/blob-client.js`).
+- **Clips con IA** (`api/video.js`): Gemini Omni Flash (`GEMINI_VIDEO_MODEL`, por defecto `gemini-omni-1.1-flash`; Veo 3.1 se retiró en octubre de 2026). ~0,56 $ por clip de 8 s a 720p.

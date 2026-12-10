@@ -1,3 +1,9 @@
 {
-  "rewrites": [{ "source": "/p/:id", "destination": "/piso.html?id=:id" }]
+  "rewrites": [
+    { "source": "/p/:id", "destination": "/piso.html?id=:id" },
+    { "source": "/legal/:doc", "destination": "/legal.html?doc=:doc" }
+  ],
+  "functions": {
+    "api/video.js": { "maxDuration": 300 }
+  }
 }

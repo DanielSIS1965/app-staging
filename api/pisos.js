@@ -22,6 +22,8 @@ export default async function handler(req, res) {
         contacto: { nombre: String(p.contacto?.nombre || "").slice(0, 80), telefono: String(p.contacto?.telefono || "").slice(0, 30), email: String(p.contacto?.email || "").slice(0, 120) },
         estilos: (p.estilos || []).map(String).slice(0, 10),
         rooms: p.rooms.slice(0, 30).map((r) => ({ nombre: String(r.nombre || "").slice(0, 40), antes: String(r.antes || ""), estilos: r.estilos || {} })),
+        video: /^https?:\/\//.test(p.video || "") ? String(p.video).slice(0, 600) : "",
+        clips: (Array.isArray(p.clips) ? p.clips : []).filter((c) => /^https?:\/\//.test(c?.url || "")).slice(0, 30).map((c) => ({ nombre: String(c.nombre || "").slice(0, 40), url: String(c.url).slice(0, 600) })),
         publicado: new Date().toISOString(),
       };
       await put(`pisos/${piso.id}/piso.json`, JSON.stringify(piso), { access: "public", contentType: "application/json", allowOverwrite: true, addRandomSuffix: false, cacheControlMaxAge: 60 });

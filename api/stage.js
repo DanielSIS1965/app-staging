@@ -50,11 +50,11 @@ export default async function handler(req, res) {
     extra ? `Additional request: ${String(extra).slice(0, 300)}` : "",
   ].join(" ");
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-image";
+  let model = process.env.GEMINI_MODEL || "gemini-2.5-flash-image";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   try {
-    const r = await fetch(url, {
+    const call = (m) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
@@ -62,7 +62,10 @@ export default async function handler(req, res) {
         generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
       }),
     });
-    const data = await r.json();
+    let r = await call(model);
+    let data = await r.json();
+    const sug = !r.ok && /no longer available|not found|deprecated/i.test(data?.error?.message || "") && (data.error.message.match(/use models\/([\w.-]+image[\w.-]*)/) || [])[1];
+    if (sug && sug !== model) { r = await call(sug); data = await r.json(); }
     if (!r.ok) {
       return res.status(r.status).json({ error: data?.error?.message || "Error de Gemini" });
     }

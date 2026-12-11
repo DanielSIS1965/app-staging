@@ -50,14 +50,18 @@ Formato:
 
 Reglas: no inventes datos que no estén arriba (ni metros, ni precio, ni orientación, ni servicios). No uses emojis. No uses formato markdown con asteriscos.`;
 
-  const model = process.env.GEMINI_TEXT_MODEL || "gemini-2.5-flash";
+  let model = process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash-lite";
+  const call = (m) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+  });
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-    });
-    const data = await r.json();
+    let r = await call(model);
+    let data = await r.json();
+    // Si Google retira el modelo y sugiere otro, se reintenta con el sugerido
+    const sug = !r.ok && /no longer available|not found|deprecated/i.test(data?.error?.message || "") && (data.error.message.match(/use models\/([\w.-]+)/) || [])[1];
+    if (sug && sug !== model) { model = sug; r = await call(model); data = await r.json(); }
     if (!r.ok) return res.status(r.status).json({ error: data?.error?.message || "Error de Gemini" });
     const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
     if (!text) return res.status(502).json({ error: "Gemini no devolvió texto" });
